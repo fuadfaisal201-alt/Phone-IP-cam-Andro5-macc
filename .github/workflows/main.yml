@@ -15,8 +15,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - run: gradle assembleDebug --no-daemon
+      - name: Build
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -o -q "$z"; fi
+          done
+          f=$(find . -name settings.gradle.kts | head -n 1)
+          if [ -z "$f" ]; then
+            echo "settings.gradle.kts tidak ditemukan"
+            ls -R
+            exit 1
+          fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: PhoneCamIP-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
